@@ -46,7 +46,10 @@ storage, separate from Safari's, so people join inside the installed app.
 ## Supabase
 
 Project `wine-cellar` (ref `wmvhewdkgskhhmcdfeql`, Sydney). Every migration in `supabase/migrations/` is
-applied to it; check the security advisors after each one. The first admin
+applied to it; check the security advisors after each one.
+It also holds Metal Hunter's Pro sign-up list (`public.pro_waitlist`, add-only
+from that site; Ben, 17 Dec 2026), because the free plan allows two active
+projects. Change that table only together with `benjaminkeithrose-svg/metal-hunter`. The first admin
 was added by hand with SQL (not in a migration: the repository is public).
 
 ## Testing
