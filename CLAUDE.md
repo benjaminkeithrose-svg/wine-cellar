@@ -27,7 +27,7 @@ main user is on an iPhone; Ben also uses it on his PC.
 | `sw.js` | Service worker. `CACHE` must be `winecellar-` + `APP_VERSION`; bump both, and add a `CHANGELOG.md` entry, on every change to the app |
 | `vendor/supabase-2.117.1.js` | supabase-js (MIT), the same copy Field CRM uses, so the app needs no CDN |
 | `supabase/migrations/` | The database, its security rules (RLS), invite codes, the keep-alive and the label photo bucket. Applied in order to the project |
-| `supabase/functions/read-label/` | Reads a label photo with Claude (Opus 5.5, structured output). The Anthropic key is the Supabase secret `ANTHROPIC_API_KEY`, never in the repository |
+| `supabase/functions/read-label/` | Reads a label photo with Claude (structured output). The Anthropic key is the Supabase secret `ANTHROPIC_API_KEY`, never in the repository |
 | `supabase/tests/` | The security rules on a local Postgres (`bash supabase/tests/run_local.sh`) |
 | `.github/workflows/` | `pages.yml` tests and publishes on each merge; `keepalive.yml` pings the database daily and keeps its own schedule switched on |
 | `docs/SETUP.md` | Ben's one-off setup steps |
@@ -45,7 +45,7 @@ storage, separate from Safari's, so people join inside the installed app.
 
 ## Supabase
 
-Project `wine-cellar` (Sydney). Every migration in `supabase/migrations/` is
+Project `wine-cellar` (ref `wmvhewdkgskhhmcdfeql`, Sydney). Every migration in `supabase/migrations/` is
 applied to it; check the security advisors after each one. The first admin
 was added by hand with SQL (not in a migration: the repository is public).
 
