@@ -1,0 +1,51 @@
+# Keeps the free Supabase project awake. Supabase pauses a free project after
+# a week with no activity; this pings it every day, so up to six pings can fail
+# before it matters.
+#
+# Why the older keep-alives in Ben's other projects didn't hold:
+#  1. GitHub switches off a scheduled job in a repository with no commits for
+#     60 days. Step 2 below switches this one back on every day.
+#  2. Their ping only read the clock. This one writes a row (public.keepalive()
+#     updates public.heartbeat), so the database does real work.
+#  3. They ran twice a week, so two missed runs meant a pause. This runs daily.
+#
+# A failed run emails the repository owner. Run it by hand: Actions tab, "Keep
+# Supabase awake", Run workflow. The app's ⋯ menu, About, shows the last ping.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '17 19 * * *'   # every day 19:17 UTC: early morning in Sydney
+  workflow_dispatch:
+
+permissions:
+  actions: write   # step 2: keep this schedule switched on
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: js/config.js
+          sparse-checkout-cone-mode: false
+      - name: 1. Ping the database (writes a heartbeat row)
+        run: |
+          url=$(sed -n "s/^export const SUPABASE_URL = '\(.*\)';/\1/p" js/config.js)
+          key=$(sed -n "s/^export const SUPABASE_KEY = '\(.*\)';/\1/p" js/config.js)
+          if [ -z "$url" ] || [ -z "$key" ]; then echo "::error::SUPABASE_URL or SUPABASE_KEY is empty in js/config.js"; exit 1; fi
+          for i in 1 2 3 4; do
+            code=$(curl -s -o reply.txt -w '%{http_code}' -X POST "$url/rest/v1/rpc/keepalive" \
+              -H "apikey: $key" -H "Content-Type: application/json" -d '{}') || code=000
+            if [ "$code" = 200 ] && grep -q '"pings"' reply.txt; then echo "Awake: $(cat reply.txt)"; exit 0; fi
+            echo "Attempt $i: HTTP $code $(cat reply.txt 2>/dev/null)"
+            sleep 45
+          done
+          echo "::error::Supabase did not answer. If the project is paused, restore it from the Supabase dashboard (docs/SETUP.md)."
+          exit 1
+      - name: 2. Keep this schedule switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable"
